@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دوري إشمول">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>دوري eFootball™M إشمول</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -443,7 +443,14 @@ async function loadSnap(){
   }catch(_){return null;}
 }
 async function standalone(){
-  if(location.hash==='#admin'){ADMIN=true;render(true);return;}
+  if(location.hash==='#admin'){
+    ADMIN=true;
+    if(S.sample||!S.players.length||!S.ts){
+      var sn=await loadSnap();
+      if(sn&&sn.players.length){S=sn;S.sample=false;save();toast('تم تحميل الدوري المنشور');}
+    }
+    render(true);return;
+  }
   RO=true;document.body.classList.add('ro');
   var snap=await loadSnap();
   S=snap||clean({players:[],results:{},name:'دوري eFootball™M إشمول'});
@@ -1120,6 +1127,7 @@ function vSetup(){
   else if(ui.confirm==='archive')h+='<div class="row"><button class="btn pri" data-act="archiveok">تأكيد الحفظ</button><button class="btn ghost" data-act="nocancel">إلغاء</button></div>';
   else h+='<button class="btn pri" data-act="archive"'+(c.done?'':' disabled')+'>حفظ في الأرشيف وبدء بطولة جديدة</button>';
   h+='</div>';
+  if(ADMIN)h+='<div class="card pad"><h2>استيراد من الموقع</h2><p class="muted small" style="margin-top:0">يستبدل بيانات هذا الهاتف بالدوري المنشور حالياً على الموقع.</p><button class="btn" data-act="pullsnap">استيراد الدوري المنشور</button></div>';
   if(ADMIN)h+='<div class="card pad"><h2>نشر النتائج للأصدقاء</h2><p class="muted small" style="margin-top:0">نزّل ملف النتائج ثم ارفعه إلى موقعك مكان الملف القديم snapshot.json. بعدها يرى الأصدقاء التحديث عند فتح الرابط.</p><div class="row"><button class="btn pri" data-act="dlsnap">تنزيل ملف النتائج</button><button class="btn" data-act="cpsnap">نسخ نص النتائج</button></div></div>';
   if(canWrite)h+='<div class="card pad"><h2>نشر للأصدقاء بدون حساب</h2><p class="muted small" style="margin-top:0">يرى الأصدقاء الصفحة الأحدث دون الحاجة إلى حساب Claude. اضغط الزر بعد كل جولة أو بعد إدخال النتائج، وبعدها يعيدون فتح الرابط.</p><button class="btn pri" data-act="pubsnap">نشر آخر نتائج الدوري</button></div>';
   h+='<div class="card pad"><h2>مسح نتائج البطولة الحالية</h2><p class="muted small" style="margin-top:0">يبقى اللاعبون وأرشيف البطولات، وتُمسح نتائج هذه البطولة وقرعتها فقط.</p>'+
@@ -1287,6 +1295,7 @@ document.addEventListener('click',function(e){
   else if(a==='avremove'){var rp2=pl(ui.profile);if(rp2){delete rp2.avatar;ui.avd=null;save();render(true);toast('تمت إزالة الصورة الرمزية');}}
   else if(a==='pubsnap'){pubSnap();}
   else if(a==='dlsnap'){dlSnap();}
+  else if(a==='pullsnap'){if(confirm('سيستبدل هذا بيانات هذا الهاتف بالدوري المنشور. متابعة؟')){loadSnap().then(function(sn){if(sn){S=sn;S.sample=false;save();render(true);toast('تم الاستيراد');}else toast('تعذّر قراءة الملف المنشور');});}}
   else if(a==='cpsnap'){var cc=JSON.parse(JSON.stringify(S));cc.ts=Date.now();copyText(JSON.stringify(cc));}
   else if(a==='mclose'){$('#modal').hidden=true;}
 });
